@@ -7,39 +7,24 @@ jobs:
   linux:
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install build dependencies
+      - name: Install deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            build-essential \
-            pkg-config \
-            libjack-jackd2-dev \
-            libdbus-1-dev \
-            libx11-dev \
-            libxcursor-dev \
-            libxext-dev \
-            libxrandr-dev \
-            libgl1-mesa-dev \
-            libglu1-mesa-dev
+          sudo apt-get install -y build-essential pkg-config libjack-jackd2-dev libdbus-1-dev libx11-dev libxcursor-dev libxext-dev libxrandr-dev libgl1-mesa-dev libglu1-mesa-dev
 
-      - name: Clone DPF
+      - name: Clone and patch DPF
         run: |
           git clone --depth 1 --recursive https://github.com/DISTRHO/DPF.git DPF
+          sed -i 's/DISTRHO_SAFE_ASSERT_RETURN(outparamsptr != nullptr,);/\/* patched *\//' DPF/distrho/src/DistrhoPluginVST3.cpp
 
-      - name: Apply DPF VST3 patch
-        run: |
-          sed -i 's/DISTRHO_SAFE_ASSERT_RETURN(outparamsptr != nullptr,);/\/* patched out: outparamsptr check *\//' DPF/distrho/src/DistrhoPluginVST3.cpp
-          grep -n "outparamsptr != nullptr" DPF/distrho/src/DistrhoPluginVST3.cpp || echo "patched (no match, as expected)"
-
-      - name: Build VST3
+      - name: Build
         working-directory: plugin
         run: make
 
-      - name: Upload artifacts
+      - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: PipeWireAudioIn.vst3
-          path: dist/
+          name: PipeWireAudioIn-vst3
+          path: bin/PipeWireAudioIn.vst3
