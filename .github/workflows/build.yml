@@ -21,10 +21,17 @@ jobs:
 
       - name: Build
         working-directory: plugin
-        run: make
+        run: |
+          make
+          ls -lah bin/
 
-      - name: Upload
+      - name: Create ZIP
+        run: |
+          cd plugin/bin
+          zip -r ../../PipeWireAudioIn-VST3.zip PipeWireAudioIn.vst3
+
+      - name: Upload ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: PipeWireAudioIn-vst3
-          path: bin/PipeWireAudioIn.vst3
+          name: PipeWireAudioIn-VST3
+          path: PipeWireAudioIn-VST3.zip
