@@ -1,30 +1,47 @@
 name: Build VST3
 
 on:
-  workflow_dispatch:   # Only manual trigger
+  workflow_dispatch:
 
 jobs:
   linux:
     runs-on: ubuntu-24.04
     steps:
-       - name: Checkout repository
+      - name: Checkout repository
         uses: actions/checkout@v4
-       - name: Clone DPF
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            pkg-config \
+            libjack-jackd2-dev \
+            libdbus-1-dev \
+            libx11-dev \
+            libxcursor-dev \
+            libxext-dev \
+            libxrandr-dev \
+            libgl1-mesa-dev \
+            libglu1-mesa-dev
+
+      - name: Clone DPF
         run: |
           git clone --depth 1 --recursive https://github.com/DISTRHO/DPF.git dpf
 
-       - name: Apply DPF VST3 patch
+      - name: Apply DPF VST3 patch
         run: |
           sed -i 's/d_assert(outparamsptr != nullptr);/\/* patched out *\//' dpf/distrho/src/DistrhoPluginVST3.cpp
-          grep -n "outparamsptr != nullptr" dpf/distrho/src/DistrhoPluginVST3.cpp || true
+          echo "Verifying patch:"
+          grep -n "outparamsptr != nullptr" dpf/distrho/src/DistrhoPluginVST3.cpp || echo "patched (no match found, as expected)"
 
-       - name: Apply DPF VST3 patch
-         run: |
-          sed -i 's/d_assert(outparamsptr != nullptr);/\/* patched out *\//' dpf/distrho/src/DistrhoPluginVST3.cpp
-          grep -n "outparamsptr != nullptr" dpf/distrho/src/DistrhoPluginVST3.cpp || true
+      - name: Build VST3
+        run: |
+          make
 
-       - name: Build VST3 with DPF action
-         uses: distrho/dpf-makefile-action@v1
+      - name: Upload VST3 artifact
+        uses: actions/upload-artifact@v4
         with:
-          target: linux-x86_64
-          extraargs: vst3
+          name: PipeWireAudioIn-vst3-linux-x86_64
+          path: bin/PipeWireAudioIn.vst3
+          if-no-files-found: error
