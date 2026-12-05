@@ -27,21 +27,20 @@ jobs:
 
       - name: Clone DPF
         run: |
-          git clone --depth 1 --recursive https://github.com/DISTRHO/DPF.git dpf
+          git clone --depth 1 --recursive https://github.com/DISTRHO/DPF.git DPF
 
       - name: Apply DPF VST3 patch
         run: |
-          sed -i 's/d_assert(outparamsptr != nullptr);/\/* patched out *\//' dpf/distrho/src/DistrhoPluginVST3.cpp
-          echo "Verifying patch:"
-          grep -n "outparamsptr != nullptr" dpf/distrho/src/DistrhoPluginVST3.cpp || echo "patched (no match found, as expected)"
+          sed -i 's/DISTRHO_SAFE_ASSERT_RETURN(outparamsptr != nullptr,);/\/* patched out: outparamsptr check *\//' DPF/distrho/src/DistrhoPluginVST3.cpp
+          grep -n "outparamsptr != nullptr" DPF/distrho/src/DistrhoPluginVST3.cpp || echo "patched (no match, as expected)"
 
       - name: Build VST3
-        run: |
-          make
+        working-directory: plugin
+        run: make
 
       - name: Upload VST3 artifact
         uses: actions/upload-artifact@v4
         with:
           name: PipeWireAudioIn-vst3-linux-x86_64
-          path: bin/PipeWireAudioIn.vst3
+          path: plugin/bin/PipeWireAudioIn.vst3
           if-no-files-found: error
