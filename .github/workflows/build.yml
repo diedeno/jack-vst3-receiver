@@ -7,18 +7,24 @@ jobs:
   linux:
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout repository
+       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          submodules: recursive   # Pull DPF submodule
+       - name: Clone DPF
+        run: |
+          git clone --depth 1 --recursive https://github.com/DISTRHO/DPF.git dpf
 
-      - name: Apply DPF VST3 patch
+       - name: Apply DPF VST3 patch
         run: |
           sed -i 's/d_assert(outparamsptr != nullptr);/\/* patched out *\//' dpf/distrho/src/DistrhoPluginVST3.cpp
           grep -n "outparamsptr != nullptr" dpf/distrho/src/DistrhoPluginVST3.cpp || true
 
-      - name: Build VST3 with DPF action
-        uses: distrho/dpf-makefile-action@v1
+       - name: Apply DPF VST3 patch
+         run: |
+          sed -i 's/d_assert(outparamsptr != nullptr);/\/* patched out *\//' dpf/distrho/src/DistrhoPluginVST3.cpp
+          grep -n "outparamsptr != nullptr" dpf/distrho/src/DistrhoPluginVST3.cpp || true
+
+       - name: Build VST3 with DPF action
+         uses: distrho/dpf-makefile-action@v1
         with:
           target: linux-x86_64
           extraargs: vst3
