@@ -25,8 +25,8 @@ jobs:
 
       - name: Create ZIP
         run: |
-          cd plugin/bin
-          zip -r ../../PipeWireAudioIn-VST3.zip PipeWireAudioIn.vst3
+          cd bin
+          zip -r ../PipeWireAudioIn-VST3.zip PipeWireAudioIn.vst3
 
       - name: Upload ZIP
         uses: actions/upload-artifact@v4
