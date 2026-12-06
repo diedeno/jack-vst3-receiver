@@ -1,3 +1,5 @@
+[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.en.html)
+
 # PipeWire Audio In — MuseScore JACK/VST3 Bridge
 
 A VST3 plugin for **MuseScore Studio 4** that receives stereo audio from PipeWire/JACK and injects it into MuseScore's mixer, so you can route an external synth, DAW, or hardware instrument back into a MuseScore score.
